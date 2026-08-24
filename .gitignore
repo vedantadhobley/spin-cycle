@@ -1,8 +1,7 @@
 # Environment
 .env
-.env.bak
-.env.local
-.env.production
+.env.*
+!.env.example
 .venv/
 venv/
 

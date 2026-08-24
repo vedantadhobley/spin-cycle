@@ -197,8 +197,9 @@ model-quality tests than a media pipeline.
 
 ## Migration sequence
 
-1. Freeze a Python behavior baseline and document each WIP feature as keep,
-   change, or reject.
+1. Freeze the repository's Python behavior baseline under `archive/`, retain the
+   live deployment for rollback, and document each WIP feature as keep, change,
+   or reject.
 2. Convert existing transcripts, claims, audits, and failure cases into a
    versioned scenario corpus.
 3. Convert the completed Nexus atomic-judge gate into executable scenarios and
@@ -213,8 +214,8 @@ model-quality tests than a media pipeline.
 9. Shadow production inputs without publishing Go results.
 10. Cut over behind a reversible routing change while retaining the Python
     deployment and database backup path.
-11. Archive Python only after parity, quality, retry, migration, and operations
-    gates pass.
+11. Retire and operationally archive the live Python deployment only after
+    parity, quality, retry, migration, and operations gates pass.
 
 ## Not part of the initial scaffold
 

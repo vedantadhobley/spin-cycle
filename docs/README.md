@@ -25,7 +25,9 @@ the authority for current behavior where an older document conflicts with the
 
 ## Repository-level documents
 
-- [Project README](../README.md) — setup and Python-era product overview.
+- [Project README](../README.md) — rebuild status and initial design direction.
+- [Archived Python implementation](../archive/README.md) — frozen source and
+  runtime reference retained for behavior evidence.
 - [Architecture](../ARCHITECTURE.md) — detailed Python-era architecture. It is
   stale in several operational and extraction details; use the rewrite audit
   for the current assessment.

@@ -1,29 +1,79 @@
 # spin-cycle — Agent Context
 
-Recurring / scheduled task project. Temporal-based worker + orchestration. Dev + prod stacks currently running (8 containers). Active branch varies — check `git status` before making assumptions.
+Spin Cycle is an auditable transcript and claim-verification pipeline. A
+ground-up Go rebuild is underway. Check `git status` before assuming the active
+branch.
 
-## Cross-cutting context
+## Start here
 
-Workspace-wide rules, node topology, and cross-project decisions live in [`~/workspace/vedanta-dhobley/`](../../vedanta-dhobley/). Every agent session reads its global `AGENTS.md` automatically via symlinks (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`); this pointer exists so anyone browsing the repo sees the pattern.
+1. Read [`docs/README.md`](./docs/README.md).
+2. Read the [rewrite audit](./docs/audit/README.md) before design or code work.
+3. Treat [`archive/`](./archive/) as Python behavior evidence, not a source
+   template.
+4. For Nexus, Joi, network, or cross-project work, read the workspace
+   [homelab topology](../../vedanta-dhobley/docs/topology.md) and verify live
+   state.
 
-- [`AGENTS.md`](../../vedanta-dhobley/AGENTS.md) — operating model, commit conventions, Docker-first policy, host-port scheme, `mem_limit` rules, tailnet FQDN rule, privacy preferences
-- [`docs/topology.md`](../../vedanta-dhobley/docs/topology.md) — aerial view of nodes, services, routing, messaging, roadmap
-- [`docs/decisions.md`](../../vedanta-dhobley/docs/decisions.md) — timestamped rationale for locked-in choices (joi model swap affects this project's LLM endpoints)
-- [`docs/plans/`](../../vedanta-dhobley/docs/plans/) — active time-bounded plans
+## Current rebuild boundary
 
-**Where things belong:** if a decision in this project turns out to be cross-project, raise it in dhobley — do not duplicate it here.
+- `main` remains the pre-rebuild line.
+- `rebuild/go` starts from the audited `fix/verification-audit-iran-war` line.
+- The Python source and build/runtime files are frozen in [`archive/`](./archive/).
+- The live Python deployment and databases are not retired by the repository
+  archive.
+- No Go scaffold exists yet. Build the versioned behavior and model-quality
+  corpus before application code.
 
-## Scope
+The proposed design keeps Temporal and PostgreSQL, replaces LangGraph and
+LangChain with explicit bounded Go orchestration, and uses a small direct
+OpenAI-compatible inference adapter. These boundaries remain proposals until a
+project decision records them.
 
-Placeholder — this AGENTS.md is a hygiene stub written from outside the project. Fill in from a spin-cycle session with an agent that knows the code:
+## Required invariants
 
-- Stack detail (Temporal shape, DBs, external dependencies)
-- Prod/dev container names + routes through Caddy
-- Where LLM calls target (should be env-driven per the workspace pattern; `LLM_ENDPOINT` env → `llama-small.joi` today, swappable to nexus dispatch later)
-- Any project-specific conventions
+- Preserve exact transcript spans and immutable source provenance through every
+  transformation.
+- Persist versioned runs; never overwrite an input artifact with a derived
+  result.
+- Make every workflow and activity effect idempotent after commit and lost
+  acknowledgement.
+- Pass IDs and small summaries through Temporal. Activities load and store
+  large artifacts.
+- Keep workflow code deterministic and add replay tests.
+- Record the endpoint profile, exact model ID, prompt/schema/profile versions,
+  parameters, token use, latency, and retry outcome for every model call.
+- Use JSON Schema for structured model output and validate it again in the
+  client.
+- Keep prompts and domain contracts model-neutral. Model profiles are
+  configuration.
+- Enforce stage context limits: normal stages fit within 12K input tokens;
+  exceptional bounded calls may use 16K. The atomic judge targets 4K input and
+  800 output tokens.
+- Treat `unverifiable` as an epistemic result and `failed` as an execution
+  result. Never publish partial coverage as ordinary completion.
 
-## Where to look first
+## Infrastructure and project ownership
 
-- [dhobley's AGENTS.md](../../vedanta-dhobley/AGENTS.md) — workspace-wide rules
-- `docs/` — existing project docs (if present)
-- `docker-compose.yml` / `docker-compose.dev.yml` — the running stacks
+Workspace-wide operating rules live in
+[`vedanta-dhobley`](../../vedanta-dhobley/AGENTS.md). This repo owns Spin Cycle
+domain behavior, architecture, decisions, migrations, tests, and deployment
+configuration.
+
+- Inference is HTTP RPC to an environment-selected OpenAI-compatible endpoint.
+- Query `/v1/models` and use the returned IDs. Current evaluated IDs are
+  `gemma-4-12b` and `bge-m3`.
+- Nexus dispatch owns cluster capacity. The application must not compile in a
+  node or slot count.
+- Use NATS only when another service consumes a lifecycle event. Do not use it
+  as inference transport.
+- Docker Compose remains the service source of truth. Declare container and
+  internal cache limits before deployment.
+- Never read, move, stage, or print `.env` or backup environment files.
+
+## Documentation
+
+Route current documentation through [`docs/README.md`](./docs/README.md). Put
+accepted project decisions in a project decision log, deferred work in
+`docs/todo.md`, and behavioral scenarios under `testdata/scenarios/` once the
+corpus is created. Repair inbound links whenever archive or documentation paths
+move.

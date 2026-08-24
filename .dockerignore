@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+archive/
+tests/artifacts/
+.vscode/
+.idea/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
