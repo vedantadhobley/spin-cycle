@@ -1,0 +1,40 @@
+# Spin Cycle documentation
+
+This index routes project documentation. The code and deployed systems remain
+the authority for current behavior where an older document conflicts with the
+2026 rewrite audit.
+
+## Current
+
+- [Rewrite audit](audit/README.md) — 2026-08-24 codebase, deployment, LLM,
+  retrieval, and Go-rewrite assessment.
+- [LLM call inventory](llm-calls.md) — detailed Python-era call flows and
+  prompts; useful as behavior evidence, but partly predates the extraction WIP.
+- [Extraction refactor notes](extraction-refactor-notes.md) — intent behind the
+  unfinished extraction refactor on the current branch.
+- [Joi LLM server](joi-llm-server.md) — older Joi integration notes; endpoint
+  and model values must be checked against live `/v1/models` before use.
+- [Seed relevance filtering](seed-relevance-filtering.md) — historical search
+  filtering design and measurements.
+
+## Point-in-time evidence
+
+- [Iran-war pipeline audit](audit-iran-war-progress.md) — manual assessment of
+  one 33-claim run, including judge and synthesis failures. It is an evaluation
+  artifact, not the current architecture specification.
+
+## Repository-level documents
+
+- [Project README](../README.md) — setup and Python-era product overview.
+- [Architecture](../ARCHITECTURE.md) — detailed Python-era architecture. It is
+  stale in several operational and extraction details; use the rewrite audit
+  for the current assessment.
+- [Roadmap](../ROADMAP.md) — historical roadmap and implementation notes, not a
+  current commitment ledger.
+
+## Archived plans
+
+- [Rubric restructure plan](archived/rubric-restructure-plan.md) — completed or
+  superseded rubric work.
+- [Transcript pipeline plan](archived/transcript-pipeline-plan.md) — historical
+  transcript pipeline implementation plan.

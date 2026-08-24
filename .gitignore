@@ -1,5 +1,6 @@
 # Environment
 .env
+.env.bak
 .env.local
 .env.production
 .venv/
