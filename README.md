@@ -31,8 +31,9 @@ specification and scaffold.
   Schema outputs, and per-stage budgets.
 - Gemma 4 12B as the primary evaluated model, without embedding Gemma-specific
   prompt or transport behavior into domain code.
-- A bounded plan, fetch, coverage, and judgment protocol. LangGraph and
-  LangChain are not part of the proposed initial Go design.
+- A methodology bakeoff comparing fixed staged, adaptive verify-or-search,
+  dynamic claim-graph, and adversarial approaches. LangGraph is an experiment
+  harness candidate, not an accepted production dependency.
 
 These are proposed boundaries until recorded in the project decision log.
 

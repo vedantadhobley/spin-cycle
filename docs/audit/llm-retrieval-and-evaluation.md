@@ -118,9 +118,10 @@ Embedding requests must name `bge-m3`. The current Python request sends only
 profile because pooling, normalization, dimensions, and model changes affect
 stored-vector compatibility.
 
-## Bounded research design
+## Candidate bounded research design
 
-Replace the default ReAct loop with this protocol:
+Use this as the fixed staged baseline in the
+[methodology bakeoff](methodology-bakeoff.md), not as a predetermined winner:
 
 1. Gemma emits a structured research plan: query variants, source roles,
    entities, event identity, date bounds, and evidence requirements.

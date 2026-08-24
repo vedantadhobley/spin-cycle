@@ -24,10 +24,12 @@ branch.
 - No Go scaffold exists yet. Build the versioned behavior and model-quality
   corpus before application code.
 
-The proposed design keeps Temporal and PostgreSQL, replaces LangGraph and
-LangChain with explicit bounded Go orchestration, and uses a small direct
-OpenAI-compatible inference adapter. These boundaries remain proposals until a
-project decision records them.
+Temporal and PostgreSQL remain strong candidates, but the verification method
+and agent framework are not selected. Compare the fixed staged, adaptive,
+dynamic claim-graph, and adversarial candidates in the
+[methodology bakeoff](./docs/audit/methodology-bakeoff.md). LangGraph may serve
+as an experiment harness. Do not create two durable workflow authorities or
+accept a production framework before the corpus shows a clear gain.
 
 ## Required invariants
 

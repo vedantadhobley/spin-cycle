@@ -1,8 +1,10 @@
 # Proposed Go rewrite boundaries
 
-This is the audit's recommended design. It becomes authoritative only after the
-decisions in [the findings](2026-08-24-findings.md#decisions-required-before-scaffolding)
-are accepted.
+This is the audit's initial recommended design. It becomes authoritative only
+after the decisions in
+[the findings](2026-08-24-findings.md#decisions-required-before-scaffolding)
+are accepted and the
+[methodology bakeoff](methodology-bakeoff.md) selects the verification method.
 
 ## Preserve, redesign, and retire
 
@@ -18,7 +20,8 @@ are accepted.
 | Redesign | Verdict synthesis | Domain rules aggregate explicit roles; LLM explains but does not hide coverage loss. |
 | Redesign | Capacity | Isolate chat, embedding, fetch, browser, database, and CPU budgets. |
 | Redesign | Persistence | Immutable, versioned runs with database-enforced idempotency. |
-| Retire by default | LangChain and LangGraph | The required protocol is small, bounded, and clearer without framework state. |
+| Evaluate | LangGraph | It may accelerate cyclic and multi-agent experiments, but it is not a method and its production/runtime cost must beat direct orchestration. |
+| Retire by default | LangChain integration wrappers | Keep the inference and domain contracts independent of framework message and tool types. |
 | Retire | Regex as the normal structured-output parser | The active servers support JSON Schema. |
 | Retire | Qwen-specific request fields and implicit model selection | Nexus and Joi expose explicit model IDs and shared protocols. |
 | Retire | Blanket source blocklists as truth policy | Source role and reliability are claim-specific metadata. |
@@ -105,7 +108,10 @@ idempotency keys, immutable run identity, required foreign keys, and allowed
 state transitions where practical. Use transactions for local state changes.
 Publish cross-project events through an outbox if a real subscriber exists.
 
-## Workflow boundaries
+## Reference workflow boundaries
+
+This is the fixed staged baseline for the methodology bakeoff, not an accepted
+workflow topology.
 
 Workflows pass IDs, small plans, and summaries. Activities load and store large
 artifacts. Suggested orchestration:
