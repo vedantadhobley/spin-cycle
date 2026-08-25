@@ -21,8 +21,9 @@ branch.
 - The Python source and build/runtime files are frozen in [`archive/`](./archive/).
 - The live Python deployment and databases are not retired by the repository
   archive.
-- No Go scaffold exists yet. Build the versioned behavior and model-quality
-  corpus before application code.
+- No production Go scaffold exists yet. The Go evaluation runner and versioned
+  atomic-judge corpus are the only new runtime code. Expand executable stage
+  gates before application code.
 
 Temporal and PostgreSQL remain strong candidates, but the verification method
 and agent framework are not selected. Compare the fixed staged, adaptive,
@@ -82,6 +83,5 @@ configuration.
 
 Route current documentation through [`docs/README.md`](./docs/README.md). Put
 accepted project decisions in a project decision log, deferred work in
-`docs/todo.md`, and behavioral scenarios under `testdata/scenarios/` once the
-corpus is created. Repair inbound links whenever archive or documentation paths
-move.
+`docs/todo.md`, and behavioral scenarios under `testdata/scenarios/`. Repair
+inbound links whenever archive or documentation paths move.

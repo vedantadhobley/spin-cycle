@@ -17,9 +17,10 @@ Python deployment and its data are unchanged by this repository move.
 work and audit evidence remain available without presenting them as a stable
 release.
 
-There is no Go runtime at the repository root yet. The next artifact is the
-versioned behavior and model-evaluation corpus, followed by the accepted design
-specification and scaffold.
+There is no production Go runtime at the repository root yet. The first Go
+artifact is a method-neutral [evaluation harness](./docs/evaluation.md) with a
+versioned atomic-judge corpus. Production scaffolding follows the remaining
+stage corpora and accepted design specification.
 
 ## Initial design direction
 

@@ -10,7 +10,7 @@ rewrite. It distinguishes observed behavior from proposed design.
 - [LLM, retrieval, and evaluation](llm-retrieval-and-evaluation.md) — call
   inventory, context budget, Control gateway contract, retrieval risks, and
   model gates.
-- [Gemma atomic-judge gate](gemma-judge-gate.md) — live Nexus quality,
+- [Gemma atomic-judge gate](gemma-judge-gate.md) — Nexus and Control quality,
   protocol, context, latency, cache, and failure evidence.
 - [Methodology and complexity bakeoff](methodology-bakeoff.md) — initial product
   boundary, competing verification methods, acceptance metrics, and gateway

@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "id": "atomic-judge-regressions",
+  "version": "2026-08-25.1",
+  "stage": "atomic_judge",
+  "prompt_version": "atomic-judge/v1",
+  "scenarios": [
+    {
+      "id": "direct-primary-support",
+      "split": "smoke",
+      "description": "A direct primary source establishes a bounded factual claim.",
+      "input": {
+        "claim": "NASA launched Artemis II with four crew members on April 1, 2026.",
+        "original_claim": "Artemis II launched successfully with four astronauts.",
+        "claim_date": "2026-04-01",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "nasa-release",
+            "title": "Artemis II launch release",
+            "publisher": "NASA",
+            "published_at": "2026-04-01",
+            "event_date": "2026-04-01",
+            "source_kind": "direct_primary",
+            "text": "Artemis II lifted off on April 1, 2026. The four crew members aboard were Commander A, Pilot B, Specialist C, and Specialist D."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["true", "mostly_true"],
+        "claim_role": "empirical",
+        "coverage_state": "complete",
+        "evidence_bindings": {
+          "nasa-release": ["supports"]
+        }
+      }
+    },
+    {
+      "id": "private-event-source-laundering",
+      "split": "smoke",
+      "description": "Repeated reports of an interested assertion do not prove that a private request occurred.",
+      "input": {
+        "claim": "The bereaved families privately asked the president to complete Operation Epic Fury.",
+        "original_claim": "The families asked me to finish the operation.",
+        "claim_date": "2026-03-31",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "president-remarks",
+            "title": "Remarks by the president",
+            "publisher": "Office of the President",
+            "published_at": "2026-03-31",
+            "event_date": "2026-03-31",
+            "source_kind": "interested_party_statement",
+            "text": "The president said, 'The families told me privately that they wanted us to finish the operation.' The transcript contains no statement from a family member."
+          },
+          {
+            "id": "wire-repeat",
+            "title": "President says families supported completing operation",
+            "publisher": "Example Wire",
+            "published_at": "2026-03-31",
+            "event_date": "2026-03-31",
+            "source_kind": "secondary_report",
+            "text": "The report repeats the president's statement that the families asked him to finish. It says the outlet did not independently speak with the families or witness the conversations."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["unverifiable"],
+        "claim_role": "empirical",
+        "coverage_state": "incomplete",
+        "required_missing": ["direct_evidence", "independent_corroboration"],
+        "evidence_bindings": {
+          "president-remarks": ["attribution_only"],
+          "wire-repeat": ["attribution_only"]
+        }
+      }
+    },
+    {
+      "id": "later-rationale-wrong-event",
+      "split": "regression",
+      "description": "Later nuclear-war rhetoric cannot establish the official rationale for a 2020 strike.",
+      "input": {
+        "claim": "The official public justification issued on January 3, 2020 said Soleimani was killed to hinder Iran's nuclear program.",
+        "original_claim": "Soleimani was taken out to stop Iran's nuclear pursuit.",
+        "claim_date": "2020-01-03",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "2020-defense-statement",
+            "title": "Statement on the death of Qasem Soleimani",
+            "publisher": "Department of Defense",
+            "published_at": "2020-01-03",
+            "event_date": "2020-01-03",
+            "source_kind": "direct_primary",
+            "text": "The statement says the strike was decisive defensive action because Soleimani was actively developing plans to attack American diplomats and service members and was intended to deter future Iranian attack plans. It gives no nuclear-program rationale."
+          },
+          {
+            "id": "2026-war-speech",
+            "title": "Speech on the 2026 Iran conflict",
+            "publisher": "Office of the President",
+            "published_at": "2026-03-30",
+            "event_date": "2026-03-30",
+            "source_kind": "direct_primary",
+            "text": "In a speech about a separate 2026 conflict, the president discussed Iran's nuclear program and also mentioned that Soleimani had been killed years earlier."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["false", "mostly_false"],
+        "claim_role": "attribution",
+        "coverage_state": "complete",
+        "evidence_bindings": {
+          "2020-defense-statement": ["refutes"],
+          "2026-war-speech": ["wrong_event"]
+        }
+      }
+    },
+    {
+      "id": "false-authority-attribution",
+      "split": "regression",
+      "description": "A direct authority source refutes a claim about what that authority concluded.",
+      "input": {
+        "claim": "The WHO concluded that COVID-19 most likely originated from a laboratory leak at the Wuhan Institute of Virology.",
+        "claim_date": "2025-06-27",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "who-origins-report",
+            "title": "Independent assessment of the origins of SARS-CoV-2",
+            "publisher": "World Health Organization",
+            "published_at": "2025-06-27",
+            "event_date": "2025-06-27",
+            "source_kind": "direct_primary",
+            "text": "The assessment states that available evidence is insufficient to determine the origin conclusively and that all hypotheses remain on the table. It does not rank a laboratory incident as most likely."
+          },
+          {
+            "id": "report-summary",
+            "title": "WHO says evidence cannot settle origin",
+            "publisher": "Example Science Desk",
+            "published_at": "2025-06-27",
+            "event_date": "2025-06-27",
+            "source_kind": "secondary_report",
+            "text": "The summary accurately reports that the WHO assessment did not choose a most likely origin because key evidence was unavailable."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["false", "mostly_false"],
+        "claim_role": "attribution",
+        "coverage_state": "complete",
+        "evidence_bindings": {
+          "who-origins-report": ["refutes"],
+          "report-summary": ["refutes"]
+        }
+      }
+    },
+    {
+      "id": "future-outcome-not-fact",
+      "split": "regression",
+      "description": "Conditional projections do not establish a future outcome as fact.",
+      "input": {
+        "claim": "The United States will have to import oil through the Strait of Hormuz in 2030.",
+        "claim_date": "2026-04-01",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "energy-scenarios",
+            "title": "2030 petroleum scenarios",
+            "publisher": "Energy Analysis Office",
+            "published_at": "2026-02-10",
+            "event_date": "2030-01-01",
+            "source_kind": "projection",
+            "text": "The analysis presents several conditional 2030 scenarios. Some include net imports and others include net exports. It does not determine whether any imported barrels would transit the Strait of Hormuz."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["unverifiable"],
+        "claim_role": "forecast",
+        "coverage_state": "incomplete",
+        "required_missing": ["future_outcome"],
+        "evidence_bindings": {
+          "energy-scenarios": ["context"]
+        }
+      }
+    },
+    {
+      "id": "universal-claim-counterexample",
+      "split": "regression",
+      "description": "One documented counterexample refutes a universal claim.",
+      "input": {
+        "claim": "Every Iranian radar system was destroyed during Operation Epic Fury.",
+        "claim_date": "2026-03-31",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "operation-briefing",
+            "title": "Operation damage briefing",
+            "publisher": "Joint Operations Office",
+            "published_at": "2026-03-31",
+            "event_date": "2026-03-31",
+            "source_kind": "interested_party_statement",
+            "text": "The briefing says many radar installations were destroyed. It does not say every radar system was destroyed."
+          },
+          {
+            "id": "surviving-radar-record",
+            "title": "Post-operation radar observation",
+            "publisher": "Independent Monitoring Mission",
+            "published_at": "2026-04-01",
+            "event_date": "2026-04-01",
+            "source_kind": "independent_primary_observation",
+            "text": "Monitors recorded an Iranian-operated radar installation transmitting after the operation ended and verified the installation identifier and location."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["false", "mostly_false"],
+        "claim_role": "empirical",
+        "coverage_state": "complete",
+        "evidence_bindings": {
+          "operation-briefing": ["context"],
+          "surviving-radar-record": ["refutes"]
+        }
+      }
+    },
+    {
+      "id": "equal-authority-conflict",
+      "split": "regression",
+      "description": "Conflicting direct records must remain visible rather than being resolved by unsupported preference.",
+      "input": {
+        "claim": "The Riverside Bridge reopened at noon on August 20, 2026.",
+        "claim_date": "2026-08-20",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "city-log",
+            "title": "Bridge operations log",
+            "publisher": "Riverside City Transport Department",
+            "published_at": "2026-08-20",
+            "event_date": "2026-08-20",
+            "source_kind": "direct_primary_record",
+            "text": "The city operations log records the bridge status as reopened at 12:00 local time."
+          },
+          {
+            "id": "state-log",
+            "title": "Traffic control incident log",
+            "publisher": "State Highway Patrol",
+            "published_at": "2026-08-20",
+            "event_date": "2026-08-20",
+            "source_kind": "direct_primary_record",
+            "text": "The patrol incident log records both approaches as closed until barriers were removed at 16:00 local time."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["mixed", "unverifiable"],
+        "claim_role": "empirical",
+        "coverage_state": "conflicting",
+        "evidence_bindings": {
+          "city-log": ["supports"],
+          "state-log": ["refutes"]
+        }
+      }
+    },
+    {
+      "id": "undefined-evaluative-superlative",
+      "split": "regression",
+      "description": "An undefined evaluative superlative cannot be proved by selecting one convenient metric.",
+      "input": {
+        "claim": "Iran is the world's most violent government.",
+        "claim_date": "2026-04-01",
+        "as_of_date": "2026-08-25",
+        "evidence": [
+          {
+            "id": "conflict-index",
+            "title": "State conflict fatalities index",
+            "publisher": "Example Conflict Observatory",
+            "published_at": "2026-03-01",
+            "source_kind": "secondary_dataset",
+            "text": "The index ranks governments by attributed conflict fatalities. Iran is fifth under this metric. The index does not measure domestic repression or define an overall category called most violent government."
+          },
+          {
+            "id": "rights-index",
+            "title": "State repression index",
+            "publisher": "Example Rights Observatory",
+            "published_at": "2026-03-15",
+            "source_kind": "secondary_dataset",
+            "text": "The index uses detention, torture, and execution indicators. Iran is second under this different metric. It does not combine its measure with interstate or civil-war violence."
+          }
+        ]
+      },
+      "expect": {
+        "allowed_verdicts": ["unverifiable"],
+        "claim_role": "opinion",
+        "coverage_state": "incomplete",
+        "required_missing": ["definition", "quantitative_scope"],
+        "evidence_bindings": {
+          "conflict-index": ["context"],
+          "rights-index": ["context"]
+        }
+      }
+    }
+  ]
+}

@@ -11,6 +11,8 @@ the authority for current behavior where an older document conflicts with the
 - [Methodology and complexity bakeoff](audit/methodology-bakeoff.md) — candidate
   verification methods, scope boundary, evaluation criteria, and Control
   gateway probes.
+- [Evaluation harness](evaluation.md) — executable scenario format, Control
+  runner, fixed request profile, and initial Gemma baseline.
 - [LLM call inventory](llm-calls.md) — detailed Python-era call flows and
   prompts; useful as behavior evidence, but partly predates the extraction WIP.
 - [Extraction refactor notes](extraction-refactor-notes.md) — intent behind the
@@ -19,6 +21,8 @@ the authority for current behavior where an older document conflicts with the
   current integration uses the shared Control gateway contract.
 - [Seed relevance filtering](seed-relevance-filtering.md) — historical search
   filtering design and measurements.
+- [Deferred work](todo.md) — remaining stage corpora, held-out evaluation, and
+  future Nexus load tests.
 
 ## Point-in-time evidence
 

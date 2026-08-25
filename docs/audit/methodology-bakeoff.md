@@ -6,6 +6,12 @@ This is an experiment plan, not an accepted architecture. The Python pipeline,
 the bounded audit proposal, LangGraph, and newer agentic methods are candidates.
 The behavior and model-quality corpus decides which method survives.
 
+The first [executable corpus and runner](../evaluation.md) now covers bounded
+atomic judgment. It is method-neutral and separates protocol, evidence-binding,
+coverage, and verdict failures. Extraction, decomposition, retrieval planning,
+and parent aggregation still need their own fixtures before a full method can
+win this bakeoff.
+
 ## Product boundary
 
 Spin Cycle must not begin as a continuously reconciled model of the world. The

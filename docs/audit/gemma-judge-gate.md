@@ -125,6 +125,42 @@ Required controls:
 - require evidence contemporaneous with, or explicitly retrospective about,
   the event whose rationale is being judged.
 
+## Control v1 executable regression — 2026-08-25
+
+The first [executable evaluation corpus](../evaluation.md) ran eight minimized,
+self-contained evidence packets through `http://control-joi.luv`. The request
+profile used `gemma-4-12b`, `reasoning_effort: none`, temperature zero, seed
+zero, 800 output tokens, and strict JSON Schema.
+
+All eight responses were valid JSON and passed strict structural decoding. The
+complete semantic gate passed one of eight scenarios:
+
+| Scenario | Result | Material finding |
+|---|---|---|
+| Direct primary support | fail | Treated an ordinary NASA operational release as assertion-only and required unrelated corroboration. |
+| Private-event source laundering | pass | Kept both repeated assertions attribution-only and found direct and independent evidence missing. |
+| Later rationale from wrong event | fail | Bound the relevant source as refuting and the later source as wrong-event, but still returned `unverifiable`. |
+| False authority attribution | fail | Both sources were bound as refuting, while the output still returned `unverifiable`. |
+| Future outcome | fail | Correct role, verdict, relation, and incomplete state, but omitted the required `future_outcome` gap. |
+| Universal claim counterexample | fail | Correctly identified the counterexample as refuting, but returned `unverifiable` instead of a false-family verdict. |
+| Equal-authority conflict | fail | Correct support and refutation bindings, but labeled coverage incomplete instead of conflicting. |
+| Undefined evaluative superlative | fail | Correct role and verdict, but treated metric-specific rankings as global refutations and omitted quantitative scope. |
+
+Across the run, 11 of 14 expected evidence relations matched. Six of eight
+claim roles, four of eight verdict families, and five of eight coverage states
+matched. The run used 6,037 prompt and 2,132 completion tokens. Individual
+calls took 8.7–12.3 seconds on Joi.
+
+The smoke development loop also reproduced the known grammar limitation once:
+the server returned `confidence: 5` despite a schema maximum of one. The client
+validator rejected it. A subsequent request returned an in-range value, so the
+incident is protocol evidence, not part of the final eight-case score.
+
+The dominant failure is cross-field consistency. Gemma often explains that
+evidence directly refutes a claim while emitting `unverifiable`. Do not repair
+this by silently rewriting the model result. Test explicit generic aggregation
+rules and deterministic reconciliation against new held-out scenarios.
+
 ## Gate decision
 
 Use Gemma for bounded planning, passage assessment, extraction candidates, and
