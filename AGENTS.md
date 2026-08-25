@@ -61,11 +61,17 @@ Workspace-wide operating rules live in
 domain behavior, architecture, decisions, migrations, tests, and deployment
 configuration.
 
-- Inference is HTTP RPC to an environment-selected OpenAI-compatible endpoint.
-- Query `/v1/models` and use the returned IDs. Current evaluated IDs are
+- Inference is HTTP RPC through an environment-selected Control gateway:
+  `http://control-joi.luv` or `http://control-nexus.luv`. Do not use the retired
+  Joi/Nexus gateway identities or direct backend ports.
+- Query `/v1/models`; `data` contains ready models and `configured_models`
+  declares the complete contract. Validate the model ID, contract version,
+  workload, readiness, and capabilities. Current evaluated IDs are
   `gemma-4-12b` and `bge-m3`.
-- Nexus dispatch owns cluster capacity. The application must not compile in a
-  node or slot count.
+- Gemma structured output uses explicit `reasoning_effort: none`. Do not send
+  backend-private fields or cache hints through Control.
+- Control owns physical admission. The application must not compile a node or
+  slot count; it handles 429 and 503 responses according to `Retry-After`.
 - Use NATS only when another service consumes a lifecycle event. Do not use it
   as inference transport.
 - Docker Compose remains the service source of truth. Declare container and

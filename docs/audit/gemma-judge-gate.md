@@ -1,5 +1,11 @@
 # Gemma atomic-judge gate — 2026-08-24
 
+> This is point-in-time model evidence from nexus0 before the shared Control v3
+> gateway became the consumer contract. Control now owns admission and exposes
+> Gemma reasoning values `none` and `high`; structured output requires `none`.
+> Preserve the runtime values below as historical measurements, not current
+> request instructions.
+
 ## Outcome
 
 Gemma 4 12B passes the protocol and operating-envelope gates for bounded atomic

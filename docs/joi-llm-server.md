@@ -1,5 +1,10 @@
 # joi LLM Server — Configuration & Optimization Notes
 
+> Archived 2026-04 direct-server notes. They do not describe the current Joi
+> consumer contract. As of 2026-08-25, use `http://control-joi.luv` and the
+> capabilities returned by its `/v1/models`; do not use the old direct ports,
+> model IDs, or backend-private request fields below.
+
 ## Hardware
 
 AMD Strix Halo (Ryzen AI Max 395), gfx1151, 128GB unified memory (125GB usable).

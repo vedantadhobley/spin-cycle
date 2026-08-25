@@ -9,13 +9,14 @@ the authority for current behavior where an older document conflicts with the
 - [Rewrite audit](audit/README.md) — 2026-08-24 codebase, deployment, LLM,
   retrieval, and Go-rewrite assessment.
 - [Methodology and complexity bakeoff](audit/methodology-bakeoff.md) — candidate
-  verification methods, scope boundary, evaluation criteria, and Joi probe.
+  verification methods, scope boundary, evaluation criteria, and Control
+  gateway probes.
 - [LLM call inventory](llm-calls.md) — detailed Python-era call flows and
   prompts; useful as behavior evidence, but partly predates the extraction WIP.
 - [Extraction refactor notes](extraction-refactor-notes.md) — intent behind the
   unfinished extraction refactor on the current branch.
-- [Joi LLM server](joi-llm-server.md) — older Joi integration notes; endpoint
-  and model values must be checked against live `/v1/models` before use.
+- [Joi LLM server](joi-llm-server.md) — archived 2026-04 direct-server notes;
+  current integration uses the shared Control gateway contract.
 - [Seed relevance filtering](seed-relevance-filtering.md) — historical search
   filtering design and measurements.
 

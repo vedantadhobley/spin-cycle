@@ -108,7 +108,11 @@ clear held-out quality gain, removes an observed failure class, or enforces a
 required recovery invariant. A more elaborate explanation or trace is not a
 quality gain by itself.
 
-## Joi control-plane feasibility probe — 2026-08-24
+## Deprecated Joi gateway feasibility probe — 2026-08-24
+
+This probe used `joi.luv`, which was retired on 2026-08-25. Preserve the result
+as point-in-time model and methodology evidence. It does not establish the
+current gateway or capacity contract.
 
 The declared consumer endpoint `http://joi.luv` returned model IDs
 `gemma-4-12b`, `gpt-oss-120b`, and `bge-m3`. A strict JSON-Schema smoke judgment
@@ -139,3 +143,29 @@ This proves feasibility, not quality. Adaptive routing can work with Gemma and
 can reduce unnecessary retrieval, but typed evidence bindings and validation
 remain necessary regardless of orchestration method. Convert these cases into
 executable scenarios before comparing full candidates.
+
+## Canonical Control gateway verification — 2026-08-25
+
+The replacement [`Control`](../../../../control/) gateways are
+`http://control-joi.luv` and `http://control-nexus.luv`. Live verification found
+Joi healthy and ready with all four configured models. Nexus remained powered
+off: the gateway stayed healthy, `/ready` returned 503, and `/v1/models`
+declared its configured models as unavailable. This is the expected discovery
+contract and lets a client distinguish the gateway process from model
+readiness.
+
+A Spin-shaped strict JSON Schema judgment through Joi used explicit
+`reasoning_effort: none`. It completed successfully in 2.10 seconds with 66
+input and 51 output tokens. Four concurrent 498-token Gemma requests also all
+succeeded. Control metrics classified the requests as `cold_long` and recorded
+admission wait. Client-launch overhead prevents using the batch wall time as a
+throughput measurement.
+
+Typical Spin Cycle requests exceed Control's current 128-formatted-token
+`cold_long` threshold. They therefore consume the one cold-long permit on a
+physical node, even when that node advertises several raw backend slots. The
+application must benchmark through Control, discover model readiness, and
+avoid compiling a node or slot count. Control now owns capability validation,
+request normalization, readiness, and physical admission; Spin Cycle owns
+domain budgets, fair outstanding work, and Temporal retries after gateway
+responses.

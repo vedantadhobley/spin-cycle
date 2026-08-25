@@ -47,7 +47,7 @@ Design to these application limits:
 | Typical call | under 8K input tokens | Maintains useful parallel throughput. |
 | Required maximum | 12K input tokens | Every normal stage must fit. |
 | Hard application maximum | 16K input tokens | Exceptional bounded calls only. |
-| Nexus deployment context | 24,576 usable tokens | Headroom for templates and variance, not a target payload. |
+| Accepted Nexus worker allocation | 24,576 usable tokens | Headroom for templates and variance, not a target payload. |
 
 Judge contexts should contain the claim, its semantic role, and roughly 8–12
 deduplicated passages with provenance. Full pages remain in source snapshots,
@@ -61,29 +61,52 @@ smaller limits.
 
 This contract answers the initial capacity question: 12K usable tokens per call
 is sufficient for the redesigned pipeline, and 16K is the preferred service
-allowance. Nexus's present 24,576-token context is ample. Larger prompts should
-not be used merely because they fit; long prefills reduce cluster throughput.
+allowance. The accepted Nexus worker allocation of 24,576 tokens is ample.
+Larger prompts should not be used merely because they fit; long prefills reduce
+cluster throughput.
 
-## Nexus and Joi contract
+## Control gateway contract
 
-Live `/v1/models` inspection on the audit date returned:
+As of 2026-08-25, [`~/workspace/control`](../../../../control/) is the serving and
+consumer-contract authority for Joi and Nexus. The old `joi.luv`, `nexus.luv`,
+`joi-control-plane`, and `nexus-control-plane` identities are retired. Spin
+Cycle must use the environment-selected canonical gateway:
 
-- Joi: `gemma-4-12b`, `gpt-oss-120b`, and `bge-m3`;
-- Nexus: `gemma-4-12b` from the model catalog.
+- `http://control-joi.luv` for Joi; or
+- `http://control-nexus.luv` for Nexus.
 
-The model catalog is compatibility information, not Nexus readiness. Nexus's
-accepted rack profile is one 24,576-token Gemma slot on each of four workers,
-for four concurrent calls, alongside embedding capacity. Gemma explicitly uses
-`--cache-ram 0 --ctx-checkpoints 0`; exact and append-only active-slot reuse
-still works, while independent judgment calls receive no reuse. Multi-slot
-profiles had memory or scheduling failures. Eight calls are not an application
-contract.
+`/health` reports the gateway process. `/ready` reports whether every configured
+model is ready. In `/v1/models`, `data` contains ready models while
+`configured_models` also declares unavailable models and their capabilities.
+On 2026-08-25, Joi was ready with `gemma-4-12b`, `gpt-oss-120b`, `bge-m3`, and
+Whisper. Nexus was intentionally powered off: its gateway was healthy, readiness
+returned 503, and all configured models appeared as `ready: false`.
 
-Small Joi probes showed that Gemma can return strict JSON Schema output and can
-make a forced native tool call. The Go adapter should use those protocol
-features directly. Joi is slower and must not be treated as a throughput twin
-for Nexus; it is useful for compatibility, stage evaluation, and possible
-heavy-model escalation.
+Control validates a typed request contract before physical admission. Gemma
+advertises `none` and `high` reasoning, with `none` as the default. Structured
+output requires `reasoning_effort: none`. It supports JSON Schema and function
+tools, but not parallel tool calls. Use only advertised request fields. Backend
+fields such as `cache_prompt`, `chat_template_kwargs`, and private sampler or
+resource controls are not part of the public contract.
+
+Raw backend slots are not application capacity. Control currently admits four
+raw Gemma slots on Joi and two on nexus0, but each physical node has one
+`cold_long` permit. The current threshold is 128 formatted prompt tokens, so
+normal Spin Cycle requests are cold-long and are effectively limited to one
+such request per ready node. Additional Nexus workers increase admitted
+capacity dynamically; Spin Cycle must not encode the rack or slot count.
+
+A 2026-08-25 Joi probe sent four concurrent 498-token requests through Control.
+All succeeded and gateway metrics classified all four as `cold_long`, with
+nonzero admission wait. Client launch overhead made that probe unsuitable as a
+throughput benchmark. Benchmark application scenarios through Control rather
+than inferring throughput from backend slots.
+
+Control may wait up to 60 seconds for admission, then returns 429
+`capacity_exceeded` with `Retry-After`. An unavailable model returns 503
+`model_unavailable` with `Retry-After`. Temporal owns retry scheduling after
+either response. Joi remains useful for model-quality and protocol evaluation,
+but it is not a throughput twin for the eventual Nexus fleet.
 
 The [atomic-judge gate](gemma-judge-gate.md) shows that Gemma is viable for a
 bounded first pass but not as the sole publication authority. Keep
@@ -96,13 +119,15 @@ contract.
 
 Use a small direct OpenAI-compatible HTTP adapter with:
 
+- an environment-selected Control gateway URL;
 - explicit `gemma-4-12b` and `bge-m3` model IDs;
-- startup or diagnostic `/v1/models` compatibility validation;
+- startup and diagnostic validation of `contract_version`, ownership,
+  workload, readiness, and advertised capabilities from `/v1/models`;
 - JSON Schema response format for structured stages;
+- explicit `reasoning_effort: none` for structured Gemma stages;
 - native tools only for deliberately agentic stages;
-- model-neutral profiles, including supported `reasoning_effort`, without Qwen
-  chat-template fields;
-- per-stage input, output, timeout, and capacity limits;
+- model-neutral profiles without Qwen or backend-private request fields;
+- per-stage input, output, timeout, and local outstanding-work limits;
 - client-side validation of JSON Schema constraints and citation indices;
 - typed permanent and retryable errors;
 - `Retry-After` support for throttling and overload; and
@@ -199,8 +224,8 @@ logical-composition error, private conversations, forecasts, opinions,
 classified assertions, conflicting evidence, zero-confidence inputs, and
 commit-after-ack loss.
 
-Run functional quality tests on Joi with application concurrency capped to the
-current Nexus contract. The atomic judge has now been tested on Nexus; run the
-remaining stage gates before scaffolding their adapters. Run fleet load tests
-at four calls when nexus1–4 are ready. Increase capacity only after Nexus
-documents and passes a new profile.
+Run functional quality tests through the Joi Control gateway. The atomic judge
+has been tested on Nexus; run the remaining stage gates before scaffolding
+their adapters. Run fleet load tests through the Nexus Control gateway as
+workers become ready. Let discovery and admission expose live capacity; change
+application outstanding-work limits only from measured workload evidence.

@@ -133,9 +133,9 @@ VerifyClaim
 
 Use separate task queues or worker deployments where independent scaling or
 resource isolation is concrete: browser fetch and inference are strong
-candidates. A local limiter can protect a process, but Nexus dispatch owns
-cluster node slots. Chat, embedding, browser, ordinary HTTP, database, and CPU
-work need separate controls.
+candidates. A local limiter can protect a process, but Control admission owns
+physical model capacity. Chat, embedding, browser, ordinary HTTP, database, and
+CPU work need separate controls.
 
 Each long activity heartbeats progress and obeys cancellation. Persist source
 snapshots and passages incrementally so retries resume. Continue as new before
@@ -165,10 +165,11 @@ request with the same idempotency key returns the same resource. Temporal
 workflow IDs derive from durable run IDs, so database and workflow recovery can
 reconcile safely.
 
-Inference remains HTTP RPC to Joi or Nexus. Do not place request/response model
-calls on NATS. If vedanta-systems or another service subscribes to status
-updates, publish versioned lifecycle events through workspace NATS. Otherwise,
-retain HTTP polling and avoid introducing an unused broker dependency.
+Inference remains HTTP RPC through the environment-selected Joi or Nexus
+Control gateway. Do not place request/response model calls on NATS. If
+vedanta-systems or another service subscribes to status updates, publish
+versioned lifecycle events through workspace NATS. Otherwise, retain HTTP
+polling and avoid introducing an unused broker dependency.
 
 ## Observability
 
@@ -210,7 +211,7 @@ model-quality tests than a media pipeline.
    versioned scenario corpus.
 3. Convert the completed Nexus atomic-judge gate into executable scenarios and
    benchmark the remaining Gemma stages under the 12K/16K application context
-   contract and four-call Nexus capacity contract.
+   contract through Control discovery and admission.
 4. Accept the initial model routing and verdict semantics.
 5. Scaffold the Go module, migrations, domain types, inference contract, and
    deterministic test fakes.
@@ -225,7 +226,7 @@ model-quality tests than a media pipeline.
 
 ## Not part of the initial scaffold
 
-- assuming eight Nexus calls before that profile is accepted;
+- assuming any raw backend slot or worker count as application capacity;
 - autonomous open-ended web agents;
 - a generic workflow or LLM framework;
 - NATS as an inference transport;

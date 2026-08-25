@@ -27,8 +27,9 @@ specification and scaffold.
 - Temporal for durable orchestration, retry, cancellation, and recovery.
 - PostgreSQL as the durable authority for provenance, run history, and
   idempotency.
-- Direct OpenAI-compatible inference adapters with explicit model IDs, JSON
-  Schema outputs, and per-stage budgets.
+- Direct OpenAI-compatible inference through the shared Control gateways, with
+  capability discovery, explicit model IDs, JSON Schema outputs, and per-stage
+  budgets.
 - Gemma 4 12B as the primary evaluated model, without embedding Gemma-specific
   prompt or transport behavior into domain code.
 - A methodology bakeoff comparing fixed staged, adaptive verify-or-search,

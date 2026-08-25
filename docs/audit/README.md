@@ -8,11 +8,13 @@ rewrite. It distinguishes observed behavior from proposed design.
 - [As-built system](as-built.md) — workflows, data flow, persistence, runtime,
   and operational behavior of the Python system.
 - [LLM, retrieval, and evaluation](llm-retrieval-and-evaluation.md) — call
-  inventory, context budget, Nexus contract, retrieval risks, and model gates.
+  inventory, context budget, Control gateway contract, retrieval risks, and
+  model gates.
 - [Gemma atomic-judge gate](gemma-judge-gate.md) — live Nexus quality,
   protocol, context, latency, cache, and failure evidence.
 - [Methodology and complexity bakeoff](methodology-bakeoff.md) — initial product
-  boundary, competing verification methods, acceptance metrics, and Joi probe.
+  boundary, competing verification methods, acceptance metrics, and gateway
+  probes.
 - [Go rewrite boundaries](go-rewrite.md) — proposed invariants, package
   boundaries, durable data model, migration sequence, and explicit non-goals.
 
