@@ -7,7 +7,9 @@ branch.
 ## Start here
 
 1. Read [`docs/README.md`](./docs/README.md).
-2. Read the [rewrite audit](./docs/audit/README.md) before design or code work.
+2. Read the [working rebuild specification](./docs/spec/README.md) before
+   design or code work, then use the [rewrite audit](./docs/audit/README.md) as
+   its evidence base.
 3. Treat [`archive/`](./archive/) as Python behavior evidence, not a source
    template.
 4. For Nexus, Joi, network, or cross-project work, read the workspace
@@ -22,15 +24,16 @@ branch.
 - The live Python deployment and databases are not retired by the repository
   archive.
 - No production Go scaffold exists yet. The Go evaluation runner and versioned
-  atomic-judge corpus are the only new runtime code. Expand executable stage
-  gates before application code.
+  atomic-judge corpus are the only new runtime code. Accept the working
+  specification before the domain scaffold; add each stage's executable gate
+  before that stage becomes production eligible.
 
-Temporal and PostgreSQL remain strong candidates, but the verification method
-and agent framework are not selected. Compare the fixed staged, adaptive,
-dynamic claim-graph, and adversarial candidates in the
-[methodology bakeoff](./docs/audit/methodology-bakeoff.md). LangGraph may serve
-as an experiment harness. Do not create two durable workflow authorities or
-accept a production framework before the corpus shows a clear gain.
+The working specification selects Temporal, PostgreSQL, and a bounded
+evidence-obligation workflow for review. It keeps LangGraph out of the
+production runtime and limits the claim graph to one verification run. The
+[methodology bakeoff](./docs/audit/methodology-bakeoff.md) remains the evidence
+and alternative-method record. Do not scaffold production behavior until the
+working specification is accepted.
 
 ## Required invariants
 

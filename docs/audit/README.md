@@ -1,7 +1,9 @@
 # 2026 Go-rewrite audit
 
 This package records the as-built audit completed on 2026-08-24 before the Go
-rewrite. It distinguishes observed behavior from proposed design.
+rewrite. It distinguishes observed behavior from proposed design. The current
+design candidate is the [Go rebuild specification](../spec/README.md); this
+package remains its evidence base.
 
 - [Findings and priorities](2026-08-24-findings.md) — scope, baseline, critical
   defects, risk register, and immediate decisions.

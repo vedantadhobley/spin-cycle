@@ -19,8 +19,11 @@ release.
 
 There is no production Go runtime at the repository root yet. The first Go
 artifact is a method-neutral [evaluation harness](./docs/evaluation.md) with a
-versioned atomic-judge corpus. Production scaffolding follows the remaining
-stage corpora and accepted design specification.
+versioned atomic-judge corpus. Production scaffolding follows acceptance of the
+working [Go rebuild specification](./docs/spec/README.md). Each stage gains its
+own behavior and model-quality cases before that stage becomes production
+eligible; completing every corpus is not a prerequisite for the domain
+scaffold.
 
 ## Initial design direction
 
@@ -34,9 +37,9 @@ stage corpora and accepted design specification.
 - Gemma 4 12B as the parallel first-pass model and gpt-oss 120B medium as the
   current escalation candidate, without embedding model-specific prompt or
   transport behavior into domain code.
-- A methodology bakeoff comparing fixed staged, adaptive verify-or-search,
-  dynamic claim-graph, and adversarial approaches. LangGraph is an experiment
-  harness candidate, not an accepted production dependency.
+- A bounded evidence-obligation workflow and run-scoped claim trace as the
+  working design. The earlier methodology bakeoff remains the alternative
+  record; LangGraph is not part of the proposed production runtime.
 
 These are proposed boundaries until recorded in the project decision log.
 
@@ -44,6 +47,8 @@ These are proposed boundaries until recorded in the project decision log.
 
 - [`docs/README.md`](./docs/README.md) routes all current and historical
   documentation.
+- [`docs/spec/README.md`](./docs/spec/README.md) defines the working rebuild
+  behavior and complexity boundary.
 - [`docs/audit/README.md`](./docs/audit/README.md) contains the codebase audit,
   model judgment gates, and proposed Go boundaries.
 - [`archive/README.md`](./archive/README.md) explains the frozen Python

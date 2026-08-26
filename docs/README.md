@@ -1,11 +1,13 @@
 # Spin Cycle documentation
 
-This index routes project documentation. The code and deployed systems remain
-the authority for current behavior where an older document conflicts with the
-2026 rewrite audit.
+This index routes project documentation. Code and deployed systems remain the
+authority for current behavior. The working specification owns intended rebuild
+behavior; the 2026 audit remains its point-in-time evidence base.
 
 ## Current
 
+- [Go rebuild specification](spec/README.md) — working product boundary,
+  claim-trace model, bounded verification method, and runtime responsibilities.
 - [Rewrite audit](audit/README.md) — 2026-08-24 codebase, deployment, LLM,
   retrieval, and Go-rewrite assessment.
 - [Methodology and complexity bakeoff](audit/methodology-bakeoff.md) — candidate
@@ -38,8 +40,8 @@ the authority for current behavior where an older document conflicts with the
 - [Archived Python implementation](../archive/README.md) — frozen source and
   runtime reference retained for behavior evidence.
 - [Architecture](../ARCHITECTURE.md) — detailed Python-era architecture. It is
-  stale in several operational and extraction details; use the rewrite audit
-  for the current assessment.
+  stale in several operational and extraction details; use the working
+  specification for intended behavior and the rewrite audit for findings.
 - [Roadmap](../ROADMAP.md) — historical roadmap and implementation notes, not a
   current commitment ledger.
 
