@@ -73,8 +73,9 @@ configuration.
 - Gemma structured output supports explicit `reasoning_effort: none` and
   `high` under the current Control contract. Select it by measured stage
   profile. The measured gpt-oss atomic-judge profile is `medium`; `high`
-  regressed quality and more than doubled cost. Do not send backend-private
-  fields or cache hints through Control.
+  remained less accurate and more than doubled cost at both 2K and 4K
+  completion ceilings. Do not send backend-private fields or cache hints
+  through Control.
 - Control owns physical admission. The application must not compile a node or
   slot count; it handles 429 and 503 responses according to `Retry-After`.
 - Use NATS only when another service consumes a lifecycle event. Do not use it

@@ -127,9 +127,11 @@ Medium used 5,345 completion tokens and 126.6 seconds of summed request time,
 versus Gemma `none` at 2,141 tokens and 83.0 seconds. That cost bought a material
 quality gain, but not sole-judge reliability.
 
-gpt-oss high reasoning passed two of eight, produced one empty-content failure,
-and more than doubled tokens and recorded request time on the seven completed
-cases. Keep medium as the gpt-oss judgment profile and use its 2,048-token
-allowance because visible reasoning consumes completion budget. See the
-[matched model comparison](audit/atomic-judge-model-comparison.md) for the
-case-level analysis and routing decision.
+gpt-oss high reasoning passed two of eight at 2,048 tokens and produced one
+empty-content failure. Raising only its ceiling to 4,096 tokens recovered two
+cases, but a different response consumed the full budget and ended as truncated
+JSON. The 4K run passed four of eight while using 151% more completion tokens
+and 114% more request time than medium. Keep medium as the gpt-oss judgment
+profile and use its 2,048-token allowance because visible reasoning consumes
+completion budget. See the [matched model comparison](audit/atomic-judge-model-comparison.md)
+for the case-level analysis and routing decision.
