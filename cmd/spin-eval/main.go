@@ -27,6 +27,8 @@ type options struct {
 	check       bool
 	expectedOwn string
 	contract    int
+	reasoning   string
+	maxTokens   int
 }
 
 type runReport struct {
@@ -36,6 +38,7 @@ type runReport struct {
 	PromptVersion string                   `json:"prompt_version"`
 	Endpoint      string                   `json:"endpoint"`
 	Model         string                   `json:"model"`
+	Profile       requestProfile           `json:"profile"`
 	StartedAt     time.Time                `json:"started_at"`
 	FinishedAt    time.Time                `json:"finished_at"`
 	Passed        int                      `json:"passed"`
@@ -44,18 +47,27 @@ type runReport struct {
 	Contract      evaluation.ModelContract `json:"contract"`
 }
 
+type requestProfile struct {
+	ReasoningEffort string  `json:"reasoning_effort"`
+	ResponseFormat  string  `json:"response_format"`
+	Temperature     float64 `json:"temperature"`
+	Seed            int     `json:"seed"`
+	MaxTokens       int     `json:"max_tokens"`
+}
+
 type scenarioResult struct {
-	ID            string               `json:"id"`
-	Split         string               `json:"split"`
-	Passed        bool                 `json:"passed"`
-	Error         string               `json:"error,omitempty"`
-	Issues        []string             `json:"issues,omitempty"`
-	Judgment      *evaluation.Judgment `json:"judgment,omitempty"`
-	RawContent    string               `json:"raw_content,omitempty"`
-	RequestID     string               `json:"request_id,omitempty"`
-	ResponseModel string               `json:"response_model,omitempty"`
-	Usage         evaluation.Usage     `json:"usage"`
-	DurationMS    int64                `json:"duration_ms"`
+	ID               string               `json:"id"`
+	Split            string               `json:"split"`
+	Passed           bool                 `json:"passed"`
+	Error            string               `json:"error,omitempty"`
+	Issues           []string             `json:"issues,omitempty"`
+	Judgment         *evaluation.Judgment `json:"judgment,omitempty"`
+	RawContent       string               `json:"raw_content,omitempty"`
+	ReasoningContent string               `json:"reasoning_content,omitempty"`
+	RequestID        string               `json:"request_id,omitempty"`
+	ResponseModel    string               `json:"response_model,omitempty"`
+	Usage            evaluation.Usage     `json:"usage"`
+	DurationMS       int64                `json:"duration_ms"`
 }
 
 func main() {
@@ -82,10 +94,14 @@ func run() int {
 		fmt.Fprintln(os.Stderr, "parallel must be between 1 and 8")
 		return 2
 	}
+	if opts.maxTokens < 1 || opts.maxTokens > 8192 {
+		fmt.Fprintln(os.Stderr, "max-tokens must be between 1 and 8192")
+		return 2
+	}
 
 	client := evaluation.ControlClient{
 		Endpoint: opts.endpoint, Model: opts.model, ExpectedOwner: opts.expectedOwn,
-		ContractVersion: opts.contract,
+		ContractVersion: opts.contract, ReasoningEffort: opts.reasoning, MaxTokens: opts.maxTokens,
 	}
 	discoveryContext, cancel := context.WithTimeout(context.Background(), opts.timeout)
 	contract, err := client.ValidateModel(discoveryContext)
@@ -98,6 +114,10 @@ func run() int {
 	report := runReport{
 		SchemaVersion: 1, CorpusID: corpus.ID, CorpusVersion: corpus.Version,
 		PromptVersion: corpus.PromptVersion, Endpoint: opts.endpoint, Model: opts.model,
+		Profile: requestProfile{
+			ReasoningEffort: opts.reasoning, ResponseFormat: "json_schema",
+			Temperature: 0, Seed: 0, MaxTokens: opts.maxTokens,
+		},
 		StartedAt: time.Now().UTC(), Contract: contract,
 		Results: make([]scenarioResult, len(scenarios)),
 	}
@@ -143,7 +163,9 @@ func parseFlags() options {
 	flag.DurationVar(&opts.timeout, "timeout", 90*time.Second, "timeout for discovery and each call")
 	flag.BoolVar(&opts.check, "check", false, "validate the corpus without making network calls")
 	flag.StringVar(&opts.expectedOwn, "owner", "nexus", "required model owner")
-	flag.IntVar(&opts.contract, "contract-version", 3, "required Control contract version")
+	flag.IntVar(&opts.contract, "contract-version", 5, "required Control contract version")
+	flag.StringVar(&opts.reasoning, "reasoning", "none", "required reasoning effort")
+	flag.IntVar(&opts.maxTokens, "max-tokens", 800, "maximum completion tokens")
 	flag.Parse()
 	return opts
 }
@@ -205,6 +227,7 @@ func runScenario(client evaluation.ControlClient, scenario evaluation.Scenario, 
 		return result
 	}
 	result.RawContent = completion.Content
+	result.ReasoningContent = completion.ReasoningContent
 	result.RequestID = completion.RequestID
 	result.ResponseModel = completion.Model
 	result.Usage = completion.Usage

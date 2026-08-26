@@ -20,6 +20,8 @@ type ControlClient struct {
 	Model           string
 	ExpectedOwner   string
 	ContractVersion int
+	ReasoningEffort string
+	MaxTokens       int
 	HTTPClient      *http.Client
 }
 
@@ -50,11 +52,12 @@ type Usage struct {
 }
 
 type Completion struct {
-	Content   string
-	Model     string
-	RequestID string
-	Usage     Usage
-	Duration  time.Duration
+	Content          string
+	ReasoningContent string
+	Model            string
+	RequestID        string
+	Usage            Usage
+	Duration         time.Duration
 }
 
 type GatewayError struct {
@@ -164,14 +167,14 @@ func (c ControlClient) validateContract(contract ModelContract, readyInData bool
 	if contract.ContractVersion != c.ContractVersion {
 		return fmt.Errorf("model %q contract_version = %d, want %d", c.Model, contract.ContractVersion, c.ContractVersion)
 	}
-	if !contains(contract.Capabilities.ReasoningEffort.Supported, "none") {
-		return errors.New("model contract does not support reasoning_effort none")
+	if !contains(contract.Capabilities.ReasoningEffort.Supported, c.reasoningEffort()) {
+		return fmt.Errorf("model contract does not support reasoning_effort %q", c.reasoningEffort())
 	}
 	if !contains(contract.Capabilities.ResponseFormat.Supported, "json_schema") {
 		return errors.New("model contract does not support JSON Schema output")
 	}
-	if contract.Capabilities.ResponseFormat.RequiresReasoningEffort != "none" {
-		return fmt.Errorf("JSON Schema requires reasoning_effort %q, want none", contract.Capabilities.ResponseFormat.RequiresReasoningEffort)
+	if required := contract.Capabilities.ResponseFormat.RequiresReasoningEffort; required != "" && required != c.reasoningEffort() {
+		return fmt.Errorf("JSON Schema requires reasoning_effort %q, selected %q", required, c.reasoningEffort())
 	}
 	return nil
 }
@@ -190,14 +193,14 @@ func (c ControlClient) Complete(ctx context.Context, messages []Message) (Comple
 		Seed            int            `json:"seed"`
 		MaxTokens       int            `json:"max_tokens"`
 	}{
-		Model: c.Model, Messages: messages, ReasoningEffort: "none",
+		Model: c.Model, Messages: messages, ReasoningEffort: c.reasoningEffort(),
 		ResponseFormat: responseFormat{
 			Type: "json_schema",
 			JSONSchema: jsonSchemaDefinition{
 				Name: "atomic_judgment", Strict: true, Schema: AtomicJudgmentJSONSchema,
 			},
 		},
-		Temperature: 0, Seed: 0, MaxTokens: 800,
+		Temperature: 0, Seed: 0, MaxTokens: c.maxTokens(),
 	}
 	body, err := json.Marshal(requestBody)
 	if err != nil {
@@ -230,7 +233,8 @@ func (c ControlClient) Complete(ctx context.Context, messages []Message) (Comple
 		Model   string `json:"model"`
 		Choices []struct {
 			Message struct {
-				Content string `json:"content"`
+				Content          string `json:"content"`
+				ReasoningContent string `json:"reasoning_content"`
 			} `json:"message"`
 		} `json:"choices"`
 		Usage Usage `json:"usage"`
@@ -257,9 +261,24 @@ func (c ControlClient) Complete(ctx context.Context, messages []Message) (Comple
 		return Completion{}, errors.New("completion returned empty content")
 	}
 	return Completion{
-		Content: content, Model: envelope.Model, RequestID: requestID,
+		Content: content, ReasoningContent: envelope.Choices[0].Message.ReasoningContent,
+		Model: envelope.Model, RequestID: requestID,
 		Usage: envelope.Usage, Duration: duration,
 	}, nil
+}
+
+func (c ControlClient) reasoningEffort() string {
+	if c.ReasoningEffort == "" {
+		return "none"
+	}
+	return c.ReasoningEffort
+}
+
+func (c ControlClient) maxTokens() int {
+	if c.MaxTokens == 0 {
+		return 800
+	}
+	return c.MaxTokens
 }
 
 type responseFormat struct {

@@ -1,10 +1,10 @@
 # Gemma atomic-judge gate — 2026-08-24
 
 > This is point-in-time model evidence from nexus0 before the shared Control v3
-> gateway became the consumer contract. Control now owns admission and exposes
-> Gemma reasoning values `none` and `high`; structured output requires `none`.
-> Preserve the runtime values below as historical measurements, not current
-> request instructions.
+> gateway became the consumer contract. Control now owns admission. Current
+> schema v5 exposes Gemma reasoning values `none` and `high` with structured
+> output at either effort. Preserve the runtime values below as historical
+> measurements, not current request instructions.
 
 ## Outcome
 
@@ -160,6 +160,37 @@ The dominant failure is cross-field consistency. Gemma often explains that
 evidence directly refutes a claim while emitting `unverifiable`. Do not repair
 this by silently rewriting the model result. Test explicit generic aggregation
 rules and deterministic reconciliation against new held-out scenarios.
+
+## Control v5 reasoning comparison — 2026-08-26
+
+Current Control release `2026-08-26.1` exposes and has accepted Gemma JSON
+Schema output at both `none` and `high`. A matched Joi comparison used the same
+v1 corpus, prompt, temperature zero, seed zero, and 2,048-token completion
+ceiling.
+
+| Measure | `none` | `high` |
+|---|---:|---:|
+| Complete scenarios | 1/8 | 1/8 |
+| Claim roles | 6/8 | 6/8 |
+| Verdict families | 4/8 | 4/8 |
+| Coverage states | 5/8 | 4/8 |
+| Evidence relations | 11/14 | 11/14 |
+| Prompt tokens | 6,037 | 6,021 |
+| Completion tokens | 2,141 | 2,432 |
+| Sum of request times | 83.0 s | 93.5 s |
+| Request-time range | 8.7–12.4 s | 9.1–17.3 s |
+| Responses with visible `reasoning_content` | 0/8 | 0/8 |
+
+High fixed one missing coverage-gap label and regressed one coverage state. It
+did not change any complete scenario, claim-role, verdict, or evidence-binding
+score. It used 13.6% more completion tokens and 12.6% more request time. The
+positive primary-source case visibly deliberated toward the correct rule, then
+still returned the same incorrect attribution-only result.
+
+Keep `none` as the atomic-judge baseline. High remains a valid stage profile,
+not a rejected model capability; test it independently on planning,
+decomposition, and other tasks where deeper generation may help. New hardware
+or models should run this same contract rather than changing expected answers.
 
 ## Gate decision
 

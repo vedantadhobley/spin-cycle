@@ -69,8 +69,9 @@ configuration.
   declares the complete contract. Validate the model ID, contract version,
   workload, readiness, and capabilities. Current evaluated IDs are
   `gemma-4-12b` and `bge-m3`.
-- Gemma structured output uses explicit `reasoning_effort: none`. Do not send
-  backend-private fields or cache hints through Control.
+- Gemma structured output supports explicit `reasoning_effort: none` and
+  `high` under the current Control contract. Select it by measured stage
+  profile. Do not send backend-private fields or cache hints through Control.
 - Control owns physical admission. The application must not compile a node or
   slot count; it handles 429 and 503 responses according to `Retry-After`.
 - Use NATS only when another service consumes a lifecycle event. Do not use it

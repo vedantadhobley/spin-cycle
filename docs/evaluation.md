@@ -61,15 +61,25 @@ eight, but it controls client-side outstanding calls only; Control still owns
 physical admission. `-output <new-file>` writes a complete JSON report and
 refuses to overwrite an existing file.
 
-The fixed v1 request profile is:
+The stable v1 request boundary is:
 
-- model `gemma-4-12b` owned by `nexus` under Control contract version 3;
-- `reasoning_effort: none` and strict JSON Schema output;
-- temperature zero, seed zero, and 800 output tokens; and
+- model `gemma-4-12b` owned by `nexus` under current Control contract version 5;
+- strict JSON Schema output;
+- temperature zero and seed zero; and
 - no cache hints or backend-private controls.
 
-Changing the prompt, schema, fixture meaning, or generation profile requires a
-new version before results from the old and new contracts are compared.
+The default atomic-judge profile uses `reasoning_effort: none` and 800 output
+tokens. The runner accepts `-reasoning` and `-max-tokens`, validates the selected
+effort against live discovery, and records the complete generation profile in
+each report. For example, the accepted high-thinking path is:
+
+```bash
+go run ./cmd/spin-eval -reasoning high -max-tokens 2048
+```
+
+Changing the prompt, schema, or fixture meaning requires a new version.
+Generation profiles are explicit comparison dimensions and do not alter the
+fixture contract.
 
 ## Initial Joi baseline
 
@@ -90,3 +100,13 @@ This is development evidence, not a release estimate. Add new held-out cases
 before accepting a prompt or deterministic reconciliation rule derived from
 these failures, and run repeated trials before drawing calibration or failure-
 rate conclusions.
+
+### High-thinking comparison
+
+A matched schema-v5 run on 2026-08-26 gave both `none` and `high` the same
+2,048-token ceiling. Both passed one of eight complete scenarios and 11 of 14
+evidence relations. High emitted no visible reasoning channel, used 13.6% more
+completion tokens, and took 12.6% more request time. It improved one coverage-
+gap detail and regressed one coverage state. Keep `none` as the atomic-judge
+baseline; evaluate high separately for other stages rather than enabling it
+globally.

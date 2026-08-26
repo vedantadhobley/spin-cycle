@@ -82,12 +82,13 @@ On 2026-08-25, Joi was ready with `gemma-4-12b`, `gpt-oss-120b`, `bge-m3`, and
 Whisper. Nexus was intentionally powered off: its gateway was healthy, readiness
 returned 503, and all configured models appeared as `ready: false`.
 
-Control validates a typed request contract before physical admission. Gemma
-advertises `none` and `high` reasoning, with `none` as the default. Structured
-output requires `reasoning_effort: none`. It supports JSON Schema and function
-tools, but not parallel tool calls. Use only advertised request fields. Backend
-fields such as `cache_prompt`, `chat_template_kwargs`, and private sampler or
-resource controls are not part of the public contract.
+Control validates a typed request contract before physical admission. Live
+schema v5 advertises Gemma `none` and `high` reasoning, with `none` as the
+default, and supports JSON Schema at either effort. High enables the thought
+channel but does not guarantee observable reasoning. Function tools remain
+text-only and do not support parallel calls. Use only advertised request
+fields. Backend fields such as `cache_prompt`, `chat_template_kwargs`, and
+private sampler or resource controls are not part of the public contract.
 
 Raw backend slots are not application capacity. Control currently admits four
 raw Gemma slots on Joi and two on nexus0, but each physical node has one
@@ -124,7 +125,8 @@ Use a small direct OpenAI-compatible HTTP adapter with:
 - startup and diagnostic validation of `contract_version`, ownership,
   workload, readiness, and advertised capabilities from `/v1/models`;
 - JSON Schema response format for structured stages;
-- explicit `reasoning_effort: none` for structured Gemma stages;
+- an explicit, measured Gemma reasoning effort for each stage, defaulting to
+  `none` where `high` has not demonstrated a quality gain;
 - native tools only for deliberately agentic stages;
 - model-neutral profiles without Qwen or backend-private request fields;
 - per-stage input, output, timeout, and local outstanding-work limits;
