@@ -119,3 +119,27 @@ func TestControlClientPreservesGatewayError(t *testing.T) {
 		t.Fatalf("gateway error = %#v", gatewayErr)
 	}
 }
+
+func TestControlClientPreservesCompletionMetadataOnEmptyContent(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		response := map[string]any{
+			"model":   "gpt-oss-120b",
+			"choices": []any{map[string]any{"message": map[string]any{"content": "", "reasoning_content": "budget exhausted"}}},
+			"usage":   map[string]any{"prompt_tokens": 600, "completion_tokens": 2048, "total_tokens": 2648},
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Request-ID", "req_empty")
+		_ = json.NewEncoder(w).Encode(response)
+	}))
+	defer server.Close()
+
+	client := ControlClient{Endpoint: server.URL, Model: "gpt-oss-120b"}
+	completion, err := client.Complete(context.Background(), []Message{{Role: "user", Content: "test"}})
+	if err == nil || err.Error() != "completion returned empty content" {
+		t.Fatalf("Complete() error = %v", err)
+	}
+	if completion.RequestID != "req_empty" || completion.Usage.CompletionTokens != 2048 ||
+		completion.ReasoningContent != "budget exhausted" || completion.Duration <= 0 {
+		t.Fatalf("completion = %#v", completion)
+	}
+}

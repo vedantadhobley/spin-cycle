@@ -242,29 +242,29 @@ func (c ControlClient) Complete(ctx context.Context, messages []Message) (Comple
 	if err := json.Unmarshal(responseBody, &envelope); err != nil {
 		return Completion{}, fmt.Errorf("decode Control completion: %w", err)
 	}
+	completion := Completion{
+		Model: envelope.Model, Usage: envelope.Usage, Duration: duration,
+	}
 	if len(envelope.Choices) != 1 {
-		return Completion{}, fmt.Errorf("completion returned %d choices, want 1", len(envelope.Choices))
+		return completion, fmt.Errorf("completion returned %d choices, want 1", len(envelope.Choices))
 	}
+	completion.Content = strings.TrimSpace(envelope.Choices[0].Message.Content)
+	completion.ReasoningContent = envelope.Choices[0].Message.ReasoningContent
 	if envelope.Model != c.Model {
-		return Completion{}, fmt.Errorf("completion model = %q, want %q", envelope.Model, c.Model)
+		return completion, fmt.Errorf("completion model = %q, want %q", envelope.Model, c.Model)
 	}
-	requestID := resp.Header.Get("X-Request-ID")
-	if requestID == "" {
-		return Completion{}, errors.New("completion response has no X-Request-ID")
+	completion.RequestID = resp.Header.Get("X-Request-ID")
+	if completion.RequestID == "" {
+		return completion, errors.New("completion response has no X-Request-ID")
 	}
 	if envelope.Usage.PromptTokens < 1 || envelope.Usage.CompletionTokens < 1 ||
 		envelope.Usage.TotalTokens != envelope.Usage.PromptTokens+envelope.Usage.CompletionTokens {
-		return Completion{}, fmt.Errorf("completion returned invalid token usage: %#v", envelope.Usage)
+		return completion, fmt.Errorf("completion returned invalid token usage: %#v", envelope.Usage)
 	}
-	content := strings.TrimSpace(envelope.Choices[0].Message.Content)
-	if content == "" {
-		return Completion{}, errors.New("completion returned empty content")
+	if completion.Content == "" {
+		return completion, errors.New("completion returned empty content")
 	}
-	return Completion{
-		Content: content, ReasoningContent: envelope.Choices[0].Message.ReasoningContent,
-		Model: envelope.Model, RequestID: requestID,
-		Usage: envelope.Usage, Duration: duration,
-	}, nil
+	return completion, nil
 }
 
 func (c ControlClient) reasoningEffort() string {

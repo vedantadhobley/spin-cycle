@@ -109,24 +109,27 @@ Control may wait up to 60 seconds for admission, then returns 429
 either response. Joi remains useful for model-quality and protocol evaluation,
 but it is not a throughput twin for the eventual Nexus fleet.
 
-The [atomic-judge gate](gemma-judge-gate.md) shows that Gemma is viable for a
-bounded first pass but not as the sole publication authority. Keep
-`gpt-oss-120b` as an optional escalation for uncertain, conflicting, or
-high-stakes cases, but do not expect it to repair weak retrieval: it repeated
-Gemma's two remaining failures when given the same deficient evidence
-contract.
+The [Gemma gate](gemma-judge-gate.md) shows that Gemma is viable for a bounded
+first pass but not as the sole publication authority. The matched
+[model comparison](atomic-judge-model-comparison.md) makes gpt-oss medium the
+current optional escalation profile for uncertain, conflicting, or high-stakes
+cases. It passed five of eight complete scenarios versus Gemma's one of eight,
+but still failed explicit semantic invariants. Neither model can repair weak
+retrieval or replace deterministic result validation.
 
 ## Required inference adapter
 
 Use a small direct OpenAI-compatible HTTP adapter with:
 
 - an environment-selected Control gateway URL;
-- explicit `gemma-4-12b` and `bge-m3` model IDs;
+- explicit `gemma-4-12b`, `gpt-oss-120b`, and `bge-m3` model IDs where the stage
+  profile permits them;
 - startup and diagnostic validation of `contract_version`, ownership,
   workload, readiness, and advertised capabilities from `/v1/models`;
 - JSON Schema response format for structured stages;
-- an explicit, measured Gemma reasoning effort for each stage, defaulting to
-  `none` where `high` has not demonstrated a quality gain;
+- an explicit, measured model and reasoning effort for each stage: Gemma
+  `none` for the atomic first pass and gpt-oss `medium` for its current
+  escalation profile;
 - native tools only for deliberately agentic stages;
 - model-neutral profiles without Qwen or backend-private request fields;
 - per-stage input, output, timeout, and local outstanding-work limits;

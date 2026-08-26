@@ -12,6 +12,8 @@ rewrite. It distinguishes observed behavior from proposed design.
   model gates.
 - [Gemma atomic-judge gate](gemma-judge-gate.md) — Nexus and Control quality,
   protocol, context, latency, cache, and failure evidence.
+- [Atomic-judge model comparison](atomic-judge-model-comparison.md) — matched
+  Gemma and gpt-oss quality, cost, latency, and provisional routing evidence.
 - [Methodology and complexity bakeoff](methodology-bakeoff.md) — initial product
   boundary, competing verification methods, acceptance metrics, and gateway
   probes.
@@ -20,10 +22,10 @@ rewrite. It distinguishes observed behavior from proposed design.
 
 ## Status
 
-The codebase audit is complete. The atomic-judge model gate is also measured;
-the remaining model stages still need versioned corpora. The rewrite proposal
-is a recommendation, not a landed decision record. Before implementation,
-accept or revise the decisions listed in
+The codebase audit is complete. Gemma and gpt-oss atomic-judge profiles are
+measured; the remaining model stages still need versioned corpora. The rewrite
+proposal is a recommendation, not a landed decision record. Before
+implementation, accept or revise the decisions listed in
 [the findings](2026-08-24-findings.md#decisions-required-before-scaffolding).
 
 The current Python branch and running production deployment must remain

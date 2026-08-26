@@ -15,10 +15,11 @@ misses were high-confidence semantic failures: source laundering for an
 inaccessible private request and contamination between the 2020 Soleimani
 killing and evidence about a different 2026 conflict.
 
-The earlier `gpt-oss-120b` comparison made the same two errors. A larger model
-is not the primary fix. The rewrite must enforce claim-role, corroboration, and
-event-time coverage before judgment and validate the model's citations after
-judgment.
+The earlier `gpt-oss-120b` comparison made the same two errors. A later matched
+[executable comparison](atomic-judge-model-comparison.md) found that gpt-oss
+medium was materially more consistent across the minimized corpus, but still
+failed three of eight complete scenarios. A larger model helps; it does not
+replace claim-role, corroboration, event-time, and citation controls.
 
 ## Runtime contract
 
@@ -196,9 +197,9 @@ or models should run this same contract rather than changing expected answers.
 
 Use Gemma for bounded planning, passage assessment, extraction candidates, and
 first-pass atomic judgments. Do not let its judgment alone publish a final
-verdict. Deterministic coverage and citation checks must accept the result;
-uncertain or conflicting cases may escalate, but escalation cannot repair a
-contaminated evidence packet.
+verdict. Deterministic coverage and citation checks must accept the result.
+The measured escalation candidate is gpt-oss medium, but it also requires the
+same controls and cannot repair a contaminated evidence packet.
 
 Re-run this gate after the coverage and temporal controls land. Expansion to
 other LLM stages requires separate extraction, decomposition, retrieval, and

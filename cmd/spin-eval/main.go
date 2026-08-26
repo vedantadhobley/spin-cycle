@@ -220,18 +220,23 @@ func runScenario(client evaluation.ControlClient, scenario evaluation.Scenario, 
 		return result
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	started := time.Now()
 	completion, err := client.Complete(ctx, messages)
 	cancel()
-	if err != nil {
-		result.Error = err.Error()
-		return result
-	}
 	result.RawContent = completion.Content
 	result.ReasoningContent = completion.ReasoningContent
 	result.RequestID = completion.RequestID
 	result.ResponseModel = completion.Model
 	result.Usage = completion.Usage
-	result.DurationMS = completion.Duration.Milliseconds()
+	if completion.Duration > 0 {
+		result.DurationMS = completion.Duration.Milliseconds()
+	} else {
+		result.DurationMS = time.Since(started).Milliseconds()
+	}
+	if err != nil {
+		result.Error = err.Error()
+		return result
+	}
 	judgment, err := evaluation.ParseJudgment([]byte(completion.Content))
 	if err != nil {
 		result.Error = "decode judgment: " + err.Error()

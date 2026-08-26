@@ -17,6 +17,8 @@ The harness tests two independent contracts:
 
 A scenario passes only when both contracts pass. Valid JSON is not a semantic
 pass. The runner makes one attempt per scenario and does not hide retries.
+Rejected completions retain any response metadata that Control supplied,
+including request ID, usage, reasoning, and duration.
 
 The v1 evidence packets are minimized regression fixtures. They are
 self-contained test inputs, not source snapshots or claims that the fixture
@@ -61,20 +63,22 @@ eight, but it controls client-side outstanding calls only; Control still owns
 physical admission. `-output <new-file>` writes a complete JSON report and
 refuses to overwrite an existing file.
 
-The stable v1 request boundary is:
+The baseline v1 request profile is:
 
 - model `gemma-4-12b` owned by `nexus` under current Control contract version 5;
 - strict JSON Schema output;
 - temperature zero and seed zero; and
 - no cache hints or backend-private controls.
 
-The default atomic-judge profile uses `reasoning_effort: none` and 800 output
-tokens. The runner accepts `-reasoning` and `-max-tokens`, validates the selected
-effort against live discovery, and records the complete generation profile in
-each report. For example, the accepted high-thinking path is:
+The default Gemma atomic-judge profile uses `reasoning_effort: none` and 800
+output tokens. The runner accepts `-model`, `-owner`, `-reasoning`, and
+`-max-tokens`, validates the selected profile against live discovery, and
+records the complete generation profile in each report. For example, a matched
+gpt-oss medium run is:
 
 ```bash
-go run ./cmd/spin-eval -reasoning high -max-tokens 2048
+go run ./cmd/spin-eval -model gpt-oss-120b -owner joi \
+  -reasoning medium -max-tokens 2048
 ```
 
 Changing the prompt, schema, or fixture meaning requires a new version.
@@ -110,3 +114,22 @@ completion tokens, and took 12.6% more request time. It improved one coverage-
 gap detail and regressed one coverage state. Keep `none` as the atomic-judge
 baseline; evaluate high separately for other stages rather than enabling it
 globally.
+
+### gpt-oss comparison
+
+A matched 2026-08-26 run of `gpt-oss-120b` at medium reasoning passed five of
+eight complete scenarios. It matched seven of eight claim roles, verdict
+families, and coverage states, while matching the same 11 of 14 evidence
+relations as Gemma. All eight responses included visible reasoning and were
+protocol-complete.
+
+Medium used 5,345 completion tokens and 126.6 seconds of summed request time,
+versus Gemma `none` at 2,141 tokens and 83.0 seconds. That cost bought a material
+quality gain, but not sole-judge reliability.
+
+gpt-oss high reasoning passed two of eight, produced one empty-content failure,
+and more than doubled tokens and recorded request time on the seven completed
+cases. Keep medium as the gpt-oss judgment profile and use its 2,048-token
+allowance because visible reasoning consumes completion budget. See the
+[matched model comparison](audit/atomic-judge-model-comparison.md) for the
+case-level analysis and routing decision.

@@ -50,8 +50,9 @@ accept a production framework before the corpus shows a clear gain.
 - Keep prompts and domain contracts model-neutral. Model profiles are
   configuration.
 - Enforce stage context limits: normal stages fit within 12K input tokens;
-  exceptional bounded calls may use 16K. The atomic judge targets 4K input and
-  800 output tokens.
+  exceptional bounded calls may use 16K. The atomic judge targets 4K input.
+  Its measured completion caps are 800 tokens for Gemma `none` and 2,048 for
+  gpt-oss `medium`, whose visible reasoning shares the completion budget.
 - Treat `unverifiable` as an epistemic result and `failed` as an execution
   result. Never publish partial coverage as ordinary completion.
 
@@ -68,10 +69,12 @@ configuration.
 - Query `/v1/models`; `data` contains ready models and `configured_models`
   declares the complete contract. Validate the model ID, contract version,
   workload, readiness, and capabilities. Current evaluated IDs are
-  `gemma-4-12b` and `bge-m3`.
+  `gemma-4-12b`, `gpt-oss-120b`, and `bge-m3`.
 - Gemma structured output supports explicit `reasoning_effort: none` and
   `high` under the current Control contract. Select it by measured stage
-  profile. Do not send backend-private fields or cache hints through Control.
+  profile. The measured gpt-oss atomic-judge profile is `medium`; `high`
+  regressed quality and more than doubled cost. Do not send backend-private
+  fields or cache hints through Control.
 - Control owns physical admission. The application must not compile a node or
   slot count; it handles 429 and 503 responses according to `Retry-After`.
 - Use NATS only when another service consumes a lifecycle event. Do not use it

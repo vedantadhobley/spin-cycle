@@ -31,8 +31,9 @@ stage corpora and accepted design specification.
 - Direct OpenAI-compatible inference through the shared Control gateways, with
   capability discovery, explicit model IDs, JSON Schema outputs, and per-stage
   budgets.
-- Gemma 4 12B as the primary evaluated model, without embedding Gemma-specific
-  prompt or transport behavior into domain code.
+- Gemma 4 12B as the parallel first-pass model and gpt-oss 120B medium as the
+  current escalation candidate, without embedding model-specific prompt or
+  transport behavior into domain code.
 - A methodology bakeoff comparing fixed staged, adaptive verify-or-search,
   dynamic claim-graph, and adversarial approaches. LangGraph is an experiment
   harness candidate, not an accepted production dependency.
@@ -44,6 +45,6 @@ These are proposed boundaries until recorded in the project decision log.
 - [`docs/README.md`](./docs/README.md) routes all current and historical
   documentation.
 - [`docs/audit/README.md`](./docs/audit/README.md) contains the codebase audit,
-  Gemma judgment gate, and proposed Go boundaries.
+  model judgment gates, and proposed Go boundaries.
 - [`archive/README.md`](./archive/README.md) explains the frozen Python
   reference.

@@ -12,7 +12,9 @@ the authority for current behavior where an older document conflicts with the
   verification methods, scope boundary, evaluation criteria, and Control
   gateway probes.
 - [Evaluation harness](evaluation.md) — executable scenario format, Control
-  runner, fixed request profile, and initial Gemma baseline.
+  runner, fixed request profiles, and measured model baselines.
+- [Atomic-judge model comparison](audit/atomic-judge-model-comparison.md) —
+  matched Gemma and gpt-oss quality, cost, latency, and routing evidence.
 - [LLM call inventory](llm-calls.md) — detailed Python-era call flows and
   prompts; useful as behavior evidence, but partly predates the extraction WIP.
 - [Extraction refactor notes](extraction-refactor-notes.md) — intent behind the
